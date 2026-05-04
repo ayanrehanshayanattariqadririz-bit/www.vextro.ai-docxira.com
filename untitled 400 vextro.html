@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Vextro.ai</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0d0d0d;--paper:#f5f0e8;--gold:#c9a84c;--gold-light:#e8d08a;--rust:#8b3a2f;--muted:#7a7265;--border:#cfc8b8;--white:#fdfaf4;--green:#4a9e6b;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;}
+
+/* LOGIN */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;}
+.login-card{background:var(--white);border:1px solid var(--border);border-radius:6px;box-shadow:0 8px 60px rgba(0,0,0,.1);width:100%;max-width:420px;overflow:hidden;animation:fadeUp .6s ease both;}
+.login-top{background:var(--ink);padding:2.5rem 2rem 2rem;text-align:center;}
+.login-logo{font-family:'Playfair Display',serif;font-weight:900;font-size:2.4rem;color:var(--white);}
+.login-logo span{color:var(--gold);}
+.login-tagline{font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-top:.5rem;}
+.login-body{padding:2.5rem 2rem 2rem;}
+.login-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;margin-bottom:.4rem;}
+.login-sub{font-size:.83rem;color:var(--muted);margin-bottom:1.8rem;line-height:1.5;}
+.step-indicator{display:flex;align-items:center;gap:.5rem;margin-bottom:1.5rem;}
+.step-dot{width:9px;height:9px;border-radius:50%;background:var(--border);transition:background .3s;}
+.step-dot.active{background:var(--gold);}.step-dot.done{background:var(--green);}
+.step-line{flex:1;height:1px;background:var(--border);}
+.alert-msg{padding:.7rem 1rem;border-radius:2px;font-size:.82rem;margin-bottom:1rem;display:none;}
+.alert-error{background:#fff5f5;border:1px solid #fca5a5;color:var(--rust);}
+.alert-success{background:#f0fdf4;border:1px solid #86efac;color:#166534;}
+.input-group{display:flex;flex-direction:column;gap:.45rem;margin-bottom:1.2rem;}
+.input-group label{font-family:'DM Mono',monospace;font-size:.64rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);}
+.phone-row{display:flex;border:1px solid var(--border);border-radius:2px;overflow:hidden;transition:border-color .2s;}
+.phone-row:focus-within{border-color:var(--gold);}
+.country-code{background:#f5f0e8;border:none;border-right:1px solid #cfc8b8;padding:.78rem .8rem;font-family:'DM Mono',monospace;font-size:.85rem;color:#0d0d0d;outline:none;min-width:90px;cursor:pointer;appearance:none;}
+.phone-input{flex:1;border:none;background:#f5f0e8;padding:.78rem 1rem;font-family:'DM Sans',sans-serif;font-size:1rem;color:#0d0d0d;outline:none;caret-color:var(--gold);}
+.phone-input::placeholder{color:#a09888;}.phone-input:focus{background:var(--white);}
+.otp-row{display:flex;gap:.5rem;justify-content:center;margin:.4rem 0;}
+.otp-box{width:46px;height:52px;text-align:center;font-size:1.3rem;font-weight:700;font-family:'DM Mono',monospace;border:1px solid var(--border);border-radius:4px;background:var(--paper);color:var(--ink);outline:none;transition:border-color .2s,box-shadow .2s;}
+.otp-box:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.15);}
+.login-btn{width:100%;padding:.92rem;background:var(--ink);color:var(--white);border:none;border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.95rem;font-weight:600;cursor:pointer;position:relative;overflow:hidden;margin-top:.6rem;}
+.login-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .3s;}
+.login-btn:hover::before{width:100%;}.login-btn:hover .btn-span{color:var(--ink);}
+.btn-span{position:relative;z-index:1;transition:color .3s;}
+.resend-link{text-align:center;margin-top:1rem;font-size:.8rem;color:var(--muted);}
+.resend-link button{background:none;border:none;color:var(--gold);font-weight:600;cursor:pointer;font-size:.8rem;text-decoration:underline;}
+.login-notice{font-size:.7rem;color:var(--muted);text-align:center;margin-top:1.5rem;padding-top:1.2rem;border-top:1px solid var(--border);line-height:1.5;}
+.demo-hint{background:#fffbeb;border:1px solid var(--gold-light);border-radius:2px;padding:.7rem 1rem;font-size:.82rem;color:#92400e;margin-top:.8rem;text-align:center;}
+
+/* HEADER */
+#mainApp{display:none;}
+header{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.5rem;border-bottom:1px solid var(--border);background:var(--white);position:sticky;top:0;z-index:100;box-shadow:0 1px 8px rgba(0,0,0,.04);}
+.logo-text{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;letter-spacing:-.02em;color:var(--ink);}
+.logo-dot{color:var(--gold);}
+.user-area{display:flex;align-items:center;gap:.8rem;}
+.user-phone{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--muted);}
+.logout-btn{background:none;border:1px solid var(--border);padding:.32rem .75rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;color:var(--muted);transition:all .15s;}
+.logout-btn:hover{background:#fff0f0;color:var(--rust);border-color:#fca5a5;}
+.dl-header-btn{background:var(--gold);border:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.1rem;transition:all .2s;flex-shrink:0;}
+.dl-header-btn:hover{background:var(--ink);}
+
+/* MAIN */
+.container{max-width:1050px;margin:0 auto;padding:2.5rem 1.5rem;}
+.hero{text-align:center;margin-bottom:2.5rem;animation:fadeUp .7s ease both;}
+.hero-eyebrow{font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.2em;color:var(--gold);margin-bottom:.8rem;display:flex;align-items:center;justify-content:center;gap:.8rem;}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:35px;height:1px;background:var(--gold);opacity:.5;}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(1.9rem,5vw,3rem);font-weight:900;line-height:1.1;letter-spacing:-.03em;margin-bottom:.7rem;}
+.hero p{color:var(--muted);font-size:.95rem;font-weight:300;max-width:460px;margin:0 auto;line-height:1.7;}
+.selector-card{background:var(--white);border:1px solid var(--border);border-radius:4px;overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,.06);animation:fadeUp .7s .1s ease both;margin-bottom:1.5rem;}
+.card-header{background:var(--ink);color:var(--paper);padding:.9rem 1.8rem;display:flex;align-items:center;gap:.8rem;}
+.card-header-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);}
+.card-header span{font-family:'DM Mono',monospace;font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;opacity:.8;}
+.card-body{padding:1.8rem;}
+.selector-row{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.form-group{display:flex;flex-direction:column;gap:.45rem;}
+label{font-family:'DM Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);}
+select{font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.75rem 1rem;border:1px solid var(--border);background:var(--paper);color:var(--ink);border-radius:2px;outline:none;transition:border-color .2s;width:100%;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7265' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center;padding-right:2.5rem;cursor:pointer;}
+select:focus{border-color:var(--gold);background-color:var(--white);}
+.load-template-btn{width:100%;margin-top:1.2rem;padding:.88rem;background:var(--ink);color:var(--paper);border:none;border-radius:2px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:.5rem;}
+.load-template-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:0;background:var(--gold);transition:width .3s;z-index:0;}
+.load-template-btn:hover::before{width:100%;}.load-template-btn:hover{color:var(--ink);}
+.load-template-btn span{position:relative;z-index:1;}
+#templateSection{display:none;animation:fadeUp .5s ease both;}
+.template-card{background:var(--white);border:1px solid var(--border);border-radius:4px;overflow:hidden;box-shadow:0 4px 40px rgba(0,0,0,.06);}
+.template-badge{display:inline-flex;align-items:center;gap:.5rem;background:var(--gold);color:var(--ink);font-family:'DM Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;padding:.3rem .8rem;border-radius:20px;font-weight:700;margin-bottom:1rem;}
+.template-form{padding:2rem;}
+.tfield{margin-bottom:1.3rem;}
+.tfield label{display:block;font-family:'DM Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:.45rem;}
+.tfield input,.tfield textarea,.tfield select{width:100%;font-family:'DM Sans',sans-serif;font-size:.9rem;padding:.72rem 1rem;border:1px solid var(--border);background:var(--paper);color:#0d0d0d;border-radius:2px;outline:none;transition:border-color .2s;caret-color:var(--gold);}
+.tfield input::placeholder,.tfield textarea::placeholder{color:#a09888;}
+.tfield input:focus,.tfield textarea:focus,.tfield select:focus{border-color:var(--gold);background:var(--white);}
+.issued-by-field{background:linear-gradient(135deg,#fffbeb,#fdf8f0);border:1px solid var(--gold-light);border-radius:4px;padding:1.2rem;margin-bottom:.5rem;}
+.issued-by-field>label{color:#7a5c10;font-weight:600;font-size:.68rem;}
+.issued-by-field select,.issued-by-field input{background:#fff;}
+.tfield textarea{resize:vertical;min-height:90px;line-height:1.6;}
+.tfields-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;}
+.generate-btn{width:100%;padding:1rem 2rem;background:var(--gold);color:var(--ink);border:none;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.6rem;border-radius:2px;margin-top:1.5rem;transition:all .2s;}
+.generate-btn:hover{background:var(--ink);color:var(--gold);}
+.generate-btn:disabled{opacity:.6;cursor:not-allowed;}
+
+/* OUTPUT */
+#outputSection{display:none;margin-top:2rem;animation:fadeUp .5s ease both;}
+.output-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:.8rem;flex-wrap:wrap;gap:.7rem;}
+.output-label{font-family:'DM Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.15em;color:var(--muted);display:flex;align-items:center;gap:.5rem;}
+.output-label .dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;}
+.toolbar-actions{display:flex;gap:.5rem;}
+.action-btn{font-family:'DM Mono',monospace;font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;padding:.45rem 1rem;border:1px solid var(--border);background:var(--white);color:var(--ink);cursor:pointer;border-radius:2px;transition:all .15s;}
+.action-btn:hover{background:var(--ink);color:var(--white);border-color:var(--ink);}
+.doc-preview-box{background:#fff;border:1px solid var(--border);box-shadow:0 8px 60px rgba(0,0,0,.08);min-height:200px;padding:2.5rem 3rem;font-family:'DM Mono',monospace;font-size:.82rem;line-height:1.85;color:#1a1a1a;position:relative;white-space:pre-wrap;word-break:break-word;}
+.doc-preview-box::before{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold));}
+.cursor{display:inline-block;width:2px;height:1em;background:var(--gold);vertical-align:text-bottom;margin-left:2px;animation:blink .8s step-end infinite;}
+.doc-action-row{display:flex;gap:.8rem;margin-top:1.2rem;flex-wrap:wrap;}
+.doc-action-big{flex:1;min-width:120px;padding:.9rem 1.2rem;border:none;border-radius:4px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.5rem;transition:all .2s;}
+.btn-preview{background:var(--ink);color:var(--white);}
+.btn-preview:hover{background:#333;}
+
+/* ══════════════════════════════
+   FULL-SCREEN A4 PREVIEW PAGE
+══════════════════════════════ */
+#previewPage{display:none;min-height:100vh;flex-direction:column;background:#2b2b2b;}
+
+.preview-topbar{background:#1a1a1a;padding:.7rem 1rem;display:flex;align-items:center;gap:.6rem;position:sticky;top:0;z-index:50;flex-shrink:0;}
+.preview-heading{font-family:'Playfair Display',serif;font-weight:900;font-size:1rem;color:var(--white);flex:1;letter-spacing:-.01em;}
+.preview-back{flex-shrink:0;background:none;border:1px solid rgba(255,255,255,.3);color:var(--white);padding:.4rem .8rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.62rem;cursor:pointer;white-space:nowrap;}
+.preview-back:hover{background:rgba(255,255,255,.12);}
+
+/* Zoom toolbar — NO pinch-to-zoom text, steps: 30,35,40,45,50,... */
+.zoom-toolbar{background:#222;padding:.5rem 1rem;display:flex;align-items:center;gap:.5rem;justify-content:center;flex-shrink:0;border-bottom:1px solid #333;}
+.zoom-btn{background:#3a3a3a;border:1px solid #555;color:#fff;width:34px;height:34px;border-radius:6px;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0;}
+.zoom-btn:hover{background:#555;}
+.zoom-label{font-family:'DM Mono',monospace;font-size:.72rem;color:#bbb;letter-spacing:.06em;min-width:48px;text-align:center;}
+.zoom-reset{font-family:'DM Mono',monospace;font-size:.6rem;color:#888;background:none;border:1px solid #444;padding:.3rem .6rem;border-radius:4px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase;}
+.zoom-reset:hover{color:#ccc;border-color:#666;}
+
+/* Scrollable canvas */
+.a4-canvas{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 0 30px;display:flex;flex-direction:column;align-items:center;-webkit-overflow-scrolling:touch;width:100%;}
+
+.a4-scaler{transform-origin:top center;transition:transform .2s ease;will-change:transform;}
+/* A4 sheet exact 794px wide — zoom will scale it down to fit screen */
+.a4-sheet{background:#fff;width:794px;
+  box-shadow:0 8px 40px rgba(0,0,0,.5);
+  padding:56px 64px 64px;
+  position:relative;font-family:'Times New Roman',serif;font-size:12pt;line-height:1.75;color:#000;}
+.a4-sheet::before{content:'';position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#c9a84c,#e8d08a,#c9a84c);}
+.a4-sheet::after{content:'';position:absolute;bottom:0;left:0;right:0;height:6px;background:linear-gradient(90deg,#c9a84c,#e8d08a,#c9a84c);}
+
+/* Header */
+.sh-header{text-align:center;border-bottom:1.5px solid #c9a84c;padding-bottom:10px;margin-bottom:14px;}
+.sh-logo{max-height:60px;max-width:120px;object-fit:contain;margin-bottom:6px;}
+.sh-issuer-name{font-family:'Times New Roman',serif;font-size:14pt;font-weight:700;color:#000;line-height:1.2;}
+.sh-issuer-addr{font-size:10pt;color:#444;margin-top:2px;}
+
+/* Body */
+.sh-body{font-family:'Times New Roman',serif;font-size:11.5pt;line-height:1.75;color:#111;}
+.sh-line{display:block;white-space:pre-wrap;word-break:break-word;}
+.sh-heading{display:block;text-align:center;font-weight:700;font-size:12pt;text-transform:uppercase;letter-spacing:.06em;margin:10px 0 6px;color:#000;}
+.sh-blank{display:block;height:6px;}
+
+/* Signature — fixed at bottom */
+.sh-footer{margin-top:60px;padding-top:12px;border-top:1px solid #bbb;}
+.sh-sig-row{display:flex;justify-content:space-between;gap:40px;}
+.sh-sig-col{flex:1;text-align:center;}
+.sh-sig-line{border-top:1px solid #333;margin-bottom:4px;}
+.sh-sig-name{font-size:10pt;font-weight:700;color:#000;}
+.sh-sig-sub{font-size:9pt;color:#555;font-style:italic;}
+.sh-pgnum{position:absolute;bottom:14px;right:64px;font-family:'DM Mono',monospace;font-size:8pt;color:#aaa;}
+
+/* Page nav — sits INSIDE the a4-canvas, below the sheet */
+.a4-nav{display:none;align-items:center;justify-content:center;gap:14px;margin-top:20px;width:100%;}
+.a4-nav-btn{background:#3a3a3a;color:#fff;border:none;padding:.6rem 1.6rem;border-radius:6px;font-family:'DM Mono',monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;cursor:pointer;transition:all .2s;}
+.a4-nav-btn:hover{background:var(--gold);color:var(--ink);}
+.a4-nav-btn:disabled{opacity:.3;cursor:not-allowed;}
+.a4-nav-info{font-family:'DM Mono',monospace;font-size:.78rem;color:#ddd;min-width:60px;text-align:center;font-weight:700;}
+
+/* DOWNLOADS */
+#downloadsPage{display:none;min-height:100vh;background:var(--paper);}
+.dl-page-header{background:var(--ink);padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem;}
+.dl-page-title{font-family:'Playfair Display',serif;font-weight:900;font-size:1.6rem;color:var(--white);letter-spacing:-.03em;line-height:1;}
+.dl-page-sub{font-family:'DM Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:.2rem;}
+.dl-back-btn{flex-shrink:0;background:none;border:1px solid rgba(255,255,255,.25);color:var(--white);padding:.5rem .9rem;border-radius:4px;font-family:'DM Mono',monospace;font-size:.65rem;cursor:pointer;white-space:nowrap;}
+.dl-back-btn:hover{background:rgba(255,255,255,.12);}
+.dl-header-wrap{display:flex;align-items:center;gap:1rem;width:100%;}
+.dl-container{max-width:800px;margin:0 auto;padding:2rem 1.5rem;}
+.dl-empty{text-align:center;padding:4rem 2rem;color:var(--muted);}
+.dl-empty-icon{font-size:3rem;margin-bottom:1rem;opacity:.4;}
+.dl-empty-text{font-family:'DM Mono',monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.12em;}
+.dl-list{display:flex;flex-direction:column;gap:1rem;}
+.dl-item{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem;box-shadow:0 2px 12px rgba(0,0,0,.04);animation:fadeUp .4s ease both;}
+.dl-item-icon{font-size:1.6rem;flex-shrink:0;}
+.dl-item-info{flex:1;min-width:0;}
+.dl-item-name{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:700;color:var(--ink);margin-bottom:.15rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.dl-item-meta{font-family:'DM Mono',monospace;font-size:.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;}
+.dl-item-actions{display:flex;gap:.4rem;flex-shrink:0;align-items:center;}
+.dl-action{font-family:'DM Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:.04em;padding:.42rem .7rem;border-radius:3px;cursor:pointer;border:1px solid var(--border);background:var(--white);color:var(--ink);transition:all .15s;white-space:nowrap;}
+.dl-action:hover{background:var(--ink);color:var(--white);border-color:var(--ink);}
+.dl-action.preview-btn{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:700;}
+.dl-action.preview-btn:hover{background:var(--ink);color:var(--gold);}
+.dl-action.delete{color:var(--rust);}
+.dl-action.delete:hover{background:var(--rust);color:#fff;border-color:var(--rust);}
+.dl-clear-btn{display:block;margin:1.5rem auto 0;background:none;border:1px solid var(--border);color:var(--muted);font-family:'DM Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:.1em;padding:.5rem 1.2rem;border-radius:3px;cursor:pointer;}
+.dl-clear-btn:hover{background:#fff5f5;color:var(--rust);border-color:#fca5a5;}
+
+/* MISC */
+.loading-overlay{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:220px;gap:1.2rem;color:var(--muted);}
+.loading-spinner{width:38px;height:38px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;}
+.loading-text{font-family:'DM Mono',monospace;font-size:.7rem;text-transform:uppercase;letter-spacing:.15em;animation:blink 1.5s ease infinite;}
+.error-box{background:#fff5f5;border:1px solid #fca5a5;color:var(--rust);padding:1rem 1.2rem;border-radius:2px;font-size:.84rem;margin-top:1rem;}
+.logo-upload{margin:20px 0;padding:15px;background:#fffbeb;border:1px dashed var(--gold);border-radius:4px;}
+.logo-upload label{font-family:'DM Mono',monospace;font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);display:block;margin-bottom:8px;}
+.vx-toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#0d0d0d;color:#c9a84c;padding:12px 24px;border-radius:8px;font-family:'DM Mono',monospace;font-size:.8rem;z-index:9999;letter-spacing:.08em;box-shadow:0 4px 20px rgba(0,0,0,.3);text-align:center;max-width:90vw;pointer-events:none;}
+footer{text-align:center;padding:2.5rem 1rem 1.5rem;font-family:'DM Mono',monospace;font-size:.62rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-top:3rem;border-top:1px solid var(--border);}
+
+@media(max-width:620px){
+  header{padding:.7rem .9rem;}.user-phone{display:none;}
+  .container{padding:1.2rem .9rem;}
+  .selector-row,.tfields-grid{grid-template-columns:1fr;}
+  .card-body,.template-form{padding:1.2rem;}
+  .doc-preview-box{padding:1.5rem 1rem;}
+  .otp-box{width:40px;height:46px;font-size:1.1rem;}
+  .doc-action-row{flex-direction:column;}.doc-action-big{min-width:unset;}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-logo">Vextro<span>.</span>ai</div>
+      <div class="login-tagline">Document Generation Engine</div>
+    </div>
+    <div class="login-body">
+      <div class="step-indicator">
+        <div class="step-dot active" id="step1dot"></div>
+        <div class="step-line"></div>
+        <div class="step-dot" id="step2dot"></div>
+      </div>
+      <div class="alert-msg alert-error" id="loginAlert"></div>
+      <div class="alert-msg alert-success" id="loginSuccess"></div>
+      <div id="stepPhone">
+        <div class="login-title">Sign In</div>
+        <div class="login-sub">Enter your mobile number to receive a verification code.</div>
+        <div class="input-group">
+          <label>Mobile Number</label>
+          <div class="phone-row">
+            <select class="country-code" id="countryCode">
+              <option value="+92">🇵🇰 +92</option><option value="+91">🇮🇳 +91</option>
+              <option value="+1">🇺🇸 +1</option><option value="+44">🇬🇧 +44</option>
+              <option value="+61">🇦🇺 +61</option><option value="+971">🇦🇪 +971</option>
+              <option value="+880">🇧🇩 +880</option><option value="+65">🇸🇬 +65</option>
+              <option value="+60">🇲🇾 +60</option><option value="+234">🇳🇬 +234</option>
+            </select>
+            <input type="tel" class="phone-input" id="phoneInput" placeholder="Mobile number" maxlength="12" inputmode="numeric">
+          </div>
+        </div>
+        <button class="login-btn" onclick="sendOTP()"><span class="btn-span" id="sendOtpText">Send OTP →</span></button>
+        <div class="login-notice">A verification code will be sent to this number.</div>
+      </div>
+      <div id="stepOTP" style="display:none;">
+        <div class="login-title">Enter OTP</div>
+        <div class="login-sub" id="otpSubText">Enter the 6-digit code.</div>
+        <div class="demo-hint" id="demoHint"></div>
+        <div class="input-group" style="margin-top:1rem;">
+          <label>Verification Code</label>
+          <div class="otp-row">
+            <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" id="otp0">
+            <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" id="otp1">
+            <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" id="otp2">
+            <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" id="otp3">
+            <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" id="otp4">
+            <input type="tel" class="otp-box" maxlength="1" inputmode="numeric" id="otp5">
+          </div>
+        </div>
+        <button class="login-btn" onclick="verifyOTP()"><span class="btn-span" id="verifyText">Verify & Login →</span></button>
+        <div class="resend-link">Didn't receive? <button onclick="resendOTP()" id="resendBtn">Resend</button><span id="resendTimer"></span></div>
+        <div class="resend-link" style="margin-top:.5rem;">Wrong number? <button onclick="changeNumber()" style="color:#0d0d0d;">← Change</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <header>
+    <span class="logo-text">Vextro<span class="logo-dot">.</span>ai</span>
+    <div class="user-area">
+      <button class="dl-header-btn" onclick="openDownloads()" title="My Downloads">⬇️</button>
+      <span class="user-phone" id="userPhoneDisplay"></span>
+      <button class="logout-btn" onclick="logout()">⏻ Logout</button>
+    </div>
+  </header>
+  <div class="container">
+    <div class="hero">
+      <div class="hero-eyebrow">Powered by Docxira Labs</div>
+      <h1>Professional Documents,<br>Instantly Generated</h1>
+      <p>Select your country format, fill in the fields, and preview your document in full A4 format.</p>
+    </div>
+    <div class="selector-card">
+      <div class="card-header"><div class="card-header-dot"></div><span>Step 1 — Select Document & Country</span></div>
+      <div class="card-body">
+        <div class="selector-row">
+          <div class="form-group">
+            <label>Document Type</label>
+            <select id="docType" onchange="resetTemplate()">
+              <optgroup label="🔒 Legal">
+                <option>Affidavit</option><option>Non-Disclosure Agreement (NDA)</option><option>Power of Attorney</option>
+                <option>Legal Notice</option><option>Cease and Desist Letter</option><option>Demand Letter</option>
+                <option>Settlement Agreement</option><option>Bail Application</option><option>Court Petition</option>
+              </optgroup>
+              <optgroup label="💼 Business">
+                <option>Employment Contract</option><option>Service Agreement</option><option>Freelance Contract</option>
+                <option>Partnership Agreement</option><option>Business Proposal</option><option>Memorandum of Understanding (MOU)</option>
+                <option>Invoice</option><option>Purchase Order</option><option>Sale Deed</option><option>Lease Agreement</option>
+              </optgroup>
+              <optgroup label="🧑‍💼 HR & Personal">
+                <option>Experience Letter</option><option>Offer Letter</option><option>Resignation Letter</option>
+                <option>Recommendation Letter</option><option>Salary Certificate</option><option>Warning Letter</option>
+                <option>Apology Letter</option><option>Character Certificate</option><option>Bonafide Certificate</option>
+                <option>Leave Application</option>
+              </optgroup>
+              <optgroup label="🏛️ Government">
+                <option>Government Employee Retirement Document</option>
+              </optgroup>
+              <optgroup label="💰 Financial">
+                <option>Loan Agreement</option><option>Promissory Note</option><option>Receipt</option>
+                <option>Rent Agreement</option><option>Cheque Dishonour Notice</option>
+              </optgroup>
+              <optgroup label="🏠 Property">
+                <option>Property Sale Agreement</option><option>Gift Deed</option><option>Will / Wasiyat</option><option>Tenancy Agreement</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <select id="country" onchange="resetTemplate()">
+              <optgroup label="South Asia">
+                <option>Pakistan</option><option>India</option><option>Bangladesh</option><option>Sri Lanka</option><option>Nepal</option>
+              </optgroup>
+              <optgroup label="Middle East">
+                <option>United Arab Emirates</option><option>Saudi Arabia</option><option>Qatar</option><option>Kuwait</option>
+              </optgroup>
+              <optgroup label="Western">
+                <option>United States</option><option>United Kingdom</option><option>Canada</option><option>Australia</option>
+                <option>Germany</option><option>France</option>
+              </optgroup>
+              <optgroup label="Africa">
+                <option>Nigeria</option><option>South Africa</option><option>Kenya</option><option>Egypt</option>
+              </optgroup>
+            </select>
+          </div>
+        </div>
+        <button class="load-template-btn" onclick="loadTemplate()"><span id="loadBtnText">📋 Load Template</span></button>
+      </div>
+    </div>
+    <div id="templateSection">
+      <div class="template-card">
+        <div class="card-header"><div class="card-header-dot"></div><span id="templateTitle">Step 2 — Fill in the Details</span></div>
+        <div class="template-form">
+          <div class="template-badge" id="templateBadge">🇵🇰 Pakistan · Affidavit</div>
+          <div id="dynamicFields"></div>
+          <button class="generate-btn" onclick="generateDocument()"><span id="genBtnText">✦ Generate Document</span></button>
+        </div>
+      </div>
+    </div>
+    <div id="outputSection">
+      <div class="output-toolbar">
+        <div class="output-label"><div class="dot"></div><span id="outputLabel">Document Ready</span></div>
+        <div class="toolbar-actions">
+          <button class="action-btn" onclick="copyDocument()">⊕ Copy</button>
+          <button class="action-btn" onclick="editAgain()">✎ Edit</button>
+        </div>
+      </div>
+      <div class="doc-preview-box" id="docPreview"></div>
+      <div class="doc-action-row" id="docActionRow" style="display:none;">
+        <button class="doc-action-big btn-preview" onclick="openPreviewPage()">👁 Full A4 Preview</button>
+      </div>
+    </div>
+    <div id="errorBox" class="error-box" style="display:none;"></div>
+  </div>
+  <footer>Vextro.ai · Document Generation Engine</footer>
+</div>
+
+<!-- FULL A4 PREVIEW PAGE -->
+<div id="previewPage" style="display:none;flex-direction:column;min-height:100vh;">
+  <div class="preview-topbar">
+    <button class="preview-back" onclick="closePreviewPage()">← Back</button>
+    <div class="preview-heading">📄 A4 PREVIEW</div>
+  </div>
+  <div class="zoom-toolbar">
+    <button class="zoom-btn" onclick="zoomOut()">−</button>
+    <span class="zoom-label" id="zoomLabel">45%</span>
+    <button class="zoom-btn" onclick="zoomIn()">+</button>
+    <button class="zoom-reset" onclick="zoomReset()">Reset</button>
+  </div>
+  <div class="a4-canvas" id="a4Canvas">
+    <div class="a4-scaler" id="a4Scaler">
+      <div class="a4-sheet" id="a4Sheet"></div>
+    </div>
+    <!-- nav buttons appear BELOW the a4 sheet, inside canvas -->
+    <div class="a4-nav" id="a4Nav">
+      <button class="a4-nav-btn" id="prevPageBtn" onclick="changePage(-1)" disabled>← Prev</button>
+      <div class="a4-nav-info" id="pageInfo">1 / 1</div>
+      <button class="a4-nav-btn" id="nextPageBtn" onclick="changePage(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOWNLOADS PAGE -->
+<div id="downloadsPage">
+  <div class="dl-page-header">
+    <div class="dl-header-wrap">
+      <button class="dl-back-btn" onclick="closeDownloads()">← Back</button>
+      <div>
+        <div class="dl-page-title">DOWNLOADS</div>
+        <div class="dl-page-sub">Your saved documents</div>
+      </div>
+    </div>
+  </div>
+  <div class="dl-container">
+    <div id="dlList"></div>
+    <button class="dl-clear-btn" onclick="clearAllDownloads()" id="dlClearBtn" style="display:none;">🗑 Clear All</button>
+  </div>
+</div>
+
+<script>
+/* ─── GLOBALS ─── */
+let loggedInPhone='', mockOTP='', fullDocumentText='', uploadedLogoBase64='';
+let currentPreviewMeta={issuedBy:'',issuedAddr:'',logo:'',docType:'',country:''};
+let previewPages=[], currentPageIdx=0, previewReturnTo='main';
+
+// Zoom: steps are 30,35,40,45,50,55,60,65,70,75,80,85,90,95,100 (%)
+const ZOOM_STEPS=[30,35,40,45,50,55,60,65,70,75,80,85,90,95,100];
+let zoomIdx=3; // default 45%
+
+/* ─── UTILS ─── */
+function escH(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function getToday(){return new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});}
+
+/* ─── ZOOM ─── */
+function applyZoom(){
+  const pct=ZOOM_STEPS[zoomIdx];
+  const scale=pct/100;
+  const scaler=document.getElementById('a4Scaler');
+  const sheet=document.getElementById('a4Sheet');
+  if(!scaler||!sheet)return;
+  scaler.style.transform=`scale(${scale})`;
+  document.getElementById('zoomLabel').textContent=pct+'%';
+  // Collapse dead space below scaled sheet
+  const naturalH=sheet.offsetHeight||900;
+  const scaledH=Math.round(naturalH*scale);
+  scaler.style.height=naturalH+'px';
+  scaler.style.marginBottom=(scaledH-naturalH)+'px';
+}
+function zoomIn(){if(zoomIdx<ZOOM_STEPS.length-1){zoomIdx++;applyZoom();}}
+function zoomOut(){if(zoomIdx>0){zoomIdx--;applyZoom();}}
+function zoomReset(){
+  // Pick best fit: largest step where 794*scale fits within canvas width
+  const canvasW=document.getElementById('a4Canvas').clientWidth||320;
+  let best=0;
+  for(let i=0;i<ZOOM_STEPS.length;i++){
+    if(Math.round(794*(ZOOM_STEPS[i]/100))<=canvasW)best=i;
+  }
+  zoomIdx=best;applyZoom();
+}
+
+/* ─── SIGNATURE config ─── */
+function getSigConfig(docType,country){
+  const cfgs={
+    'Affidavit':{left:{label:'Deponent',sub:'Signature & Thumb Impression'},right:{label:'Oath Commissioner',sub:`Oath Commissioner, ${country}`}},
+    'Leave Application':{left:{label:'Applicant Signature',sub:'Name & Designation'},right:{label:'Authorized Officer',sub:'Stamp & Signature'}},
+    'Court Petition':{left:{label:'Petitioner / Counsel',sub:'Signature'},right:{label:'Court Registrar',sub:'Seal & Signature'}},
+    'Power of Attorney':{left:{label:'Principal (Grantor)',sub:'Signature & Thumb Impression'},right:{label:'Notary / Attestor',sub:'Notary Seal & Signature'}},
+    'Employment Contract':{left:{label:'Employee Signature',sub:'Name & Date'},right:{label:'Authorized Signatory',sub:'Employer / HR Manager'}},
+    'Rent Agreement':{left:{label:'Tenant Signature',sub:'With CNIC / ID'},right:{label:'Landlord Signature',sub:'With CNIC / ID'}},
+    'Experience Letter':{left:{label:'Authorized Signatory',sub:'HR Manager'},right:{label:'Official Stamp',sub:'Company Seal'}},
+    'Salary Certificate':{left:{label:'Authorized Signatory',sub:'Finance Manager'},right:{label:'Official Stamp',sub:'Company Seal'}},
+    'Government Employee Retirement Document':{left:{label:'Retiring Employee',sub:'Signature & Thumb Impression'},right:{label:'Competent Authority',sub:'Director General / Secretary'}},
+    'Non-Disclosure Agreement (NDA)':{left:{label:'Disclosing Party',sub:'Signature & Date'},right:{label:'Receiving Party',sub:'Signature & Date'}},
+    'Loan Agreement':{left:{label:'Borrower',sub:'Signature & Date'},right:{label:'Lender / Witness',sub:'Signature & Date'}},
+  };
+  return cfgs[docType]||{left:{label:'Party A / Applicant',sub:'Signature & Date'},right:{label:'Authorized Officer',sub:'Seal & Signature'}};
+}
+
+/* ─── LOGIN ─── */
+window.addEventListener('load',()=>{
+  const saved=localStorage.getItem('vextro_phone');
+  if(saved){loggedInPhone=saved;showApp();}
+  for(let i=0;i<6;i++){
+    const box=document.getElementById('otp'+i);
+    box.addEventListener('input',e=>{
+      const v=e.target.value.replace(/[^0-9]/g,'');e.target.value=v.slice(-1);
+      if(v&&i<5)document.getElementById('otp'+(i+1)).focus();
+      const all=Array.from({length:6},(_,j)=>document.getElementById('otp'+j).value).join('');
+      if(all.length===6)setTimeout(verifyOTP,300);
+    });
+    box.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!e.target.value&&i>0)document.getElementById('otp'+(i-1)).focus();});
+  }
+  document.getElementById('phoneInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendOTP();});
+});
+function sendOTP(){
+  const phone=document.getElementById('phoneInput').value.trim();
+  const code=document.getElementById('countryCode').value;
+  if(!/^[0-9]{7,12}$/.test(phone)){showAlert('loginAlert','⚠ Please enter a valid mobile number.');return;}
+  mockOTP=Math.floor(100000+Math.random()*900000).toString();
+  loggedInPhone=code+' '+phone;
+  const s=document.getElementById('sendOtpText');s.textContent='Sending...';
+  setTimeout(()=>{
+    s.textContent='Send OTP →';
+    document.getElementById('stepPhone').style.display='none';
+    document.getElementById('stepOTP').style.display='block';
+    document.getElementById('step1dot').className='step-dot done';
+    document.getElementById('step2dot').className='step-dot active';
+    document.getElementById('otpSubText').textContent=`Code sent to ${loggedInPhone}`;
+    document.getElementById('demoHint').innerHTML=`🔐 Your OTP: <strong style="font-size:1.3rem;letter-spacing:.2em;color:#92400e;">${mockOTP}</strong>`;
+    for(let i=0;i<6;i++)document.getElementById('otp'+i).value=mockOTP[i];
+    startResendTimer(30);
+  },1000);
+}
+function showAlert(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',4000);}
+function startResendTimer(sec){
+  const el=document.getElementById('resendTimer'),rb=document.getElementById('resendBtn');
+  rb.disabled=true;let r=sec;el.textContent=` (${r}s)`;
+  const t=setInterval(()=>{r--;el.textContent=` (${r}s)`;if(r<=0){clearInterval(t);el.textContent='';rb.disabled=false;}},1000);
+}
+function resendOTP(){
+  mockOTP=Math.floor(100000+Math.random()*900000).toString();
+  document.getElementById('demoHint').innerHTML=`🔐 New OTP: <strong style="font-size:1.3rem;letter-spacing:.2em;color:#92400e;">${mockOTP}</strong>`;
+  for(let i=0;i<6;i++)document.getElementById('otp'+i).value=mockOTP[i];
+  startResendTimer(30);
+}
+function changeNumber(){
+  mockOTP='';for(let i=0;i<6;i++)document.getElementById('otp'+i).value='';
+  document.getElementById('stepOTP').style.display='none';
+  document.getElementById('stepPhone').style.display='block';
+  document.getElementById('step1dot').className='step-dot active';
+  document.getElementById('step2dot').className='step-dot';
+}
+function verifyOTP(){
+  const entered=Array.from({length:6},(_,i)=>document.getElementById('otp'+i).value).join('');
+  if(entered.length<6){showAlert('loginAlert','⚠ Please enter the complete 6-digit code.');return;}
+  const s=document.getElementById('verifyText');s.textContent='Verifying...';
+  setTimeout(()=>{
+    if(entered===mockOTP){
+      localStorage.setItem('vextro_phone',loggedInPhone);
+      showAlert('loginSuccess','✓ Login successful!');setTimeout(showApp,700);
+    }else{
+      showAlert('loginAlert','⚠ Incorrect OTP. Please try again.');
+      for(let i=0;i<6;i++)document.getElementById('otp'+i).value='';
+      document.getElementById('otp0').focus();s.textContent='Verify & Login →';
+    }
+  },800);
+}
+function showApp(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('userPhoneDisplay').textContent=loggedInPhone||localStorage.getItem('vextro_phone')||'';
+}
+function logout(){
+  if(!confirm('Are you sure you want to logout?'))return;
+  localStorage.removeItem('vextro_phone');loggedInPhone='';mockOTP='';fullDocumentText='';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('phoneInput').value='';
+  for(let i=0;i<6;i++)document.getElementById('otp'+i).value='';
+  document.getElementById('stepPhone').style.display='block';document.getElementById('stepOTP').style.display='none';
+  document.getElementById('step1dot').className='step-dot active';document.getElementById('step2dot').className='step-dot';
+  document.getElementById('templateSection').style.display='none';document.getElementById('outputSection').style.display='none';
+}
+
+/* ─── TEMPLATES ─── */
+const TEMPLATES={
+  "Affidavit":{
+    "Pakistan":[
+      {id:"deponent_name",label:"Deponent Full Name",placeholder:"Muhammad Ali Khan",required:true},
+      {id:"father_name",label:"Father's / Husband's Name",placeholder:"Muhammad Akbar Khan",required:true},
+      {id:"cnic",label:"CNIC Number",placeholder:"12345-6789012-3",required:true,half:true},
+      {id:"bps",label:"BPS / Designation (if govt.)",placeholder:"BPS-09 / Snr. Lab Assistant",required:false,half:true},
+      {id:"personnel_no",label:"Personnel No. (if govt.)",placeholder:"10691205",required:false,half:true},
+      {id:"address",label:"Permanent Address",placeholder:"House No. 12, Street 5, Gulshan-e-Iqbal, Karachi",required:true,type:"textarea"},
+      {id:"purpose",label:"Purpose of Affidavit",placeholder:"e.g. Property Ownership / Leave Application / Income Proof",required:true},
+      {id:"content",label:"Declaration / Statement",placeholder:"Write your sworn statement here...",required:true,type:"textarea",rows:5},
+      {id:"date_place",label:"Place and Date",placeholder:"Karachi, 03 May 2026",required:false},
+    ],
+    "default":[
+      {id:"deponent_name",label:"Full Name",placeholder:"John Smith",required:true},
+      {id:"id_number",label:"ID / Passport Number",placeholder:"AB1234567",required:true},
+      {id:"address",label:"Address",placeholder:"123 Main Street, City, Country",required:true,type:"textarea"},
+      {id:"purpose",label:"Purpose",placeholder:"e.g., Identity Proof",required:true},
+      {id:"content",label:"Sworn Statement",placeholder:"Write your declaration here...",required:true,type:"textarea",rows:5},
+      {id:"date_place",label:"Date and Place",placeholder:"City, Date",required:true},
+    ]
+  },
+  "Leave Application":{
+    "default":[
+      {id:"applicant_name",label:"Applicant Full Name",placeholder:"Hafiza Ubaida Riaz",required:true},
+      {id:"designation",label:"Designation / Post",placeholder:"Snr. Lab Assistant (BPS-09)",required:true,half:true},
+      {id:"personnel_no",label:"Personnel No.",placeholder:"10691205",required:false,half:true},
+      {id:"cnic",label:"CNIC Number",placeholder:"42000-4429665-2",required:false,half:true},
+      {id:"leave_type",label:"Type of Leave",placeholder:"Earned Leave / Casual Leave / Medical Leave",required:true,half:true},
+      {id:"leave_days",label:"No. of Days",placeholder:"40 Days",required:true,half:true},
+      {id:"leave_from",label:"From Date",placeholder:"06-04-2026",required:true,half:true},
+      {id:"leave_to",label:"To Date",placeholder:"15-05-2026",required:true,half:true},
+      {id:"reason",label:"Reason for Leave",placeholder:"e.g. My Wedding / Medical Treatment / Family Emergency",required:true},
+    ]
+  },
+  "Government Employee Retirement Document":{
+    "default":[
+      {id:"employee_name",label:"Employee Full Name",placeholder:"Muhammad Rafiq Khan",required:true},
+      {id:"employee_id",label:"Employee ID / Service No.",placeholder:"GOV-12345",required:true,half:true},
+      {id:"designation",label:"Designation",placeholder:"Deputy Director / BPS-20",required:true,half:true},
+      {id:"department",label:"Department / Ministry",placeholder:"Ministry of Interior",required:true},
+      {id:"join_date",label:"Date of Joining",placeholder:"01 January 1990",required:true,half:true},
+      {id:"retirement_date",label:"Date of Retirement",placeholder:"31 December 2025",required:true,half:true},
+      {id:"service_years",label:"Total Years of Service",placeholder:"35 Years",required:true,half:true},
+      {id:"retirement_type",label:"Type of Retirement",placeholder:"Superannuation / Voluntary / Medical",required:true,half:true},
+      {id:"pension_amount",label:"Monthly Pension Amount",placeholder:"PKR 85,000",required:true,half:true},
+      {id:"gratuity",label:"Gratuity Amount",placeholder:"PKR 12,00,000",required:true,half:true},
+      {id:"provident_fund",label:"GP Fund / Provident Fund",placeholder:"PKR 25,00,000",required:false,half:true},
+      {id:"leave_encashment",label:"Leave Encashment",placeholder:"PKR 3,50,000",required:false,half:true},
+      {id:"remarks",label:"Remarks / Special Notes",placeholder:"Served with distinction...",required:false,type:"textarea"},
+    ]
+  },
+  "Non-Disclosure Agreement (NDA)":{
+    "default":[
+      {id:"party1_name",label:"Disclosing Party Name",placeholder:"Company / Individual Name",required:true},
+      {id:"party1_address",label:"Disclosing Party Address",placeholder:"Full Address",required:true},
+      {id:"party2_name",label:"Receiving Party Name",placeholder:"Company / Individual Name",required:true},
+      {id:"party2_address",label:"Receiving Party Address",placeholder:"Full Address",required:true},
+      {id:"purpose",label:"Purpose of NDA",placeholder:"Business discussion...",required:true},
+      {id:"duration",label:"Duration",placeholder:"2 Years",required:true,half:true},
+      {id:"governing_law",label:"Governing Law",placeholder:"Applicable Law / Jurisdiction",required:true,half:true},
+    ]
+  },
+  "Employment Contract":{
+    "default":[
+      {id:"employer",label:"Employer / Company",placeholder:"Company Name",required:true},
+      {id:"employee",label:"Employee Full Name",placeholder:"Employee Name",required:true},
+      {id:"designation",label:"Job Title",placeholder:"Software Engineer",required:true,half:true},
+      {id:"department",label:"Department",placeholder:"IT / Finance / HR",required:true,half:true},
+      {id:"salary",label:"Monthly Salary",placeholder:"$5,000",required:true,half:true},
+      {id:"start_date",label:"Start Date",placeholder:"01 May 2026",required:true,half:true},
+      {id:"duration",label:"Contract Duration",placeholder:"Permanent / 1 Year",required:true,half:true},
+      {id:"probation",label:"Probation Period",placeholder:"3 Months",required:true,half:true},
+      {id:"duties",label:"Key Duties & Responsibilities",placeholder:"List main duties...",required:true,type:"textarea"},
+    ]
+  },
+  "Rent Agreement":{
+    "Pakistan":[
+      {id:"landlord",label:"Landlord Full Name",placeholder:"Haji Muhammad Rafiq",required:true},
+      {id:"landlord_cnic",label:"Landlord CNIC",placeholder:"12345-6789012-3",required:true,half:true},
+      {id:"tenant",label:"Tenant Full Name",placeholder:"Ali Hassan",required:true},
+      {id:"tenant_cnic",label:"Tenant CNIC",placeholder:"98765-4321098-7",required:true,half:true},
+      {id:"property",label:"Property Address",placeholder:"House No. 5, Block B, Johar Town, Lahore",required:true,type:"textarea"},
+      {id:"rent_amount",label:"Monthly Rent",placeholder:"PKR 30,000",required:true,half:true},
+      {id:"advance",label:"Security Deposit",placeholder:"PKR 60,000",required:true,half:true},
+      {id:"duration",label:"Lease Duration",placeholder:"1 Year (12 Months)",required:true,half:true},
+      {id:"start_date",label:"Start Date",placeholder:"01 May 2026",required:true,half:true},
+    ],
+    "default":[
+      {id:"landlord",label:"Landlord Full Name",placeholder:"John Smith",required:true},
+      {id:"tenant",label:"Tenant Full Name",placeholder:"Jane Doe",required:true},
+      {id:"property",label:"Property Address",placeholder:"123 Main St, City",required:true,type:"textarea"},
+      {id:"rent_amount",label:"Monthly Rent",placeholder:"$1,200",required:true,half:true},
+      {id:"security_deposit",label:"Security Deposit",placeholder:"$2,400",required:true,half:true},
+      {id:"duration",label:"Lease Duration",placeholder:"12 Months",required:true,half:true},
+      {id:"start_date",label:"Start Date",placeholder:"01 May 2026",required:true,half:true},
+    ]
+  },
+  "Experience Letter":{
+    "default":[
+      {id:"company",label:"Company Name",placeholder:"ABC Corp Ltd.",required:true},
+      {id:"employee_name",label:"Employee Full Name",placeholder:"John Smith",required:true},
+      {id:"designation",label:"Designation",placeholder:"Senior Accountant",required:true,half:true},
+      {id:"department",label:"Department",placeholder:"Finance",required:true,half:true},
+      {id:"join_date",label:"Date of Joining",placeholder:"01 Jan 2022",required:true,half:true},
+      {id:"leave_date",label:"Last Working Day",placeholder:"30 Apr 2026",required:true,half:true},
+      {id:"conduct",label:"Conduct & Performance",placeholder:"Excellent / Satisfactory",required:true},
+      {id:"signatory",label:"Authorized Signatory",placeholder:"HR Manager Name & Designation",required:true},
+    ]
+  },
+  "Salary Certificate":{
+    "default":[
+      {id:"company",label:"Company Name",placeholder:"ABC Corp",required:true},
+      {id:"employee_name",label:"Employee Full Name",placeholder:"John Smith",required:true},
+      {id:"designation",label:"Designation",placeholder:"Manager",required:true,half:true},
+      {id:"employee_id",label:"Employee ID",placeholder:"EMP-001",required:true,half:true},
+      {id:"gross_salary",label:"Gross Monthly Salary",placeholder:"$5,000",required:true,half:true},
+      {id:"join_date",label:"Date of Joining",placeholder:"01 Jan 2022",required:true,half:true},
+      {id:"purpose",label:"Purpose",placeholder:"Visa / Bank Loan / Rental",required:true},
+    ]
+  },
+  "Loan Agreement":{
+    "default":[
+      {id:"lender",label:"Lender Name",placeholder:"Bank / Individual",required:true},
+      {id:"borrower",label:"Borrower Full Name",placeholder:"John Smith",required:true},
+      {id:"loan_amount",label:"Loan Amount",placeholder:"$10,000",required:true,half:true},
+      {id:"interest_rate",label:"Interest Rate",placeholder:"10% Per Annum",required:true,half:true},
+      {id:"duration",label:"Loan Duration",placeholder:"24 Months",required:true,half:true},
+      {id:"repayment",label:"Repayment Schedule",placeholder:"Monthly $500",required:true,half:true},
+      {id:"purpose",label:"Loan Purpose",placeholder:"Business / Personal",required:true},
+    ]
+  },
+};
+const DEFAULT_TEMPLATE=[
+  {id:"party1",label:"Party 1 / Applicant Name",placeholder:"Full Name / Company Name",required:true},
+  {id:"party2",label:"Party 2 / Respondent (if any)",placeholder:"Full Name / Company Name",required:false},
+  {id:"address",label:"Address",placeholder:"Full Address",required:true,type:"textarea"},
+  {id:"details",label:"Document Details / Main Information",placeholder:"Describe the main content...",required:true,type:"textarea",rows:5},
+  {id:"date_place",label:"Date and Place",placeholder:"City, 03 May 2026",required:true},
+];
+
+function resetTemplate(){
+  document.getElementById('templateSection').style.display='none';
+  document.getElementById('outputSection').style.display='none';
+  document.getElementById('docActionRow').style.display='none';
+  document.getElementById('errorBox').style.display='none';
+}
+function loadTemplate(){
+  const docType=document.getElementById('docType').value;
+  const country=document.getElementById('country').value;
+  const btn=document.getElementById('loadBtnText');btn.textContent='⟳ Loading...';
+  setTimeout(()=>{
+    btn.textContent='📋 Load Template';
+    const tmpl=TEMPLATES[docType];
+    const fields=tmpl?(tmpl[country]||tmpl['default']||DEFAULT_TEMPLATE):DEFAULT_TEMPLATE;
+    const container=document.getElementById('dynamicFields');
+    let html=`
+      <div class="logo-upload">
+        <label>Upload Logo (Optional)</label>
+        <input type="file" id="affidavitLogo" accept="image/jpeg,image/png">
+        <div id="logoPreviewWrap"></div>
+      </div>
+      <div class="tfield issued-by-field">
+        <label>Issued By / Addressed To <span style="color:var(--rust)">*</span></label>
+        <select id="tf_issued_type" onchange="toggleIssuedBy()" style="margin-bottom:.6rem;">
+          <option value="govt_dept">🏛️ Government Department / Directorate</option>
+          <option value="company">🏢 Private Company / Organization</option>
+          <option value="individual">👤 Individual Person</option>
+          <option value="court">⚖️ Court / Legal Authority</option>
+          <option value="bank">🏦 Bank / Financial Institution</option>
+        </select>
+        <input type="text" id="tf_issued_by" placeholder="e.g. Directorate of College Education, Karachi Region" required style="margin-bottom:.4rem;">
+        <input type="text" id="tf_issued_address" placeholder="Address / Sub-Department / Branch (optional)">
+      </div>
+      <hr style="border:none;border-top:1px dashed var(--border);margin:1rem 0;">
+    `;
+    let inGrid=false,pendingHalf=false;
+    html+='<div>';
+    fields.forEach(f=>{
+      if(f.type==='textarea'){
+        if(inGrid){html+='</div><div>';inGrid=false;pendingHalf=false;}
+        html+=`<div class="tfield"><label>${f.label}${f.required?' <span style="color:var(--rust)">*</span>':''}</label><textarea id="tf_${f.id}" placeholder="${f.placeholder}" rows="${f.rows||3}"${f.required?' required':''}></textarea></div>`;
+      }else if(f.half){
+        if(!inGrid){html+='<div class="tfields-grid">';inGrid=true;}
+        html+=`<div class="tfield"><label>${f.label}${f.required?' <span style="color:var(--rust)">*</span>':''}</label><input type="text" id="tf_${f.id}" placeholder="${f.placeholder}"${f.required?' required':''}></div>`;
+        pendingHalf=!pendingHalf;if(!pendingHalf){html+='</div>';inGrid=false;}
+      }else{
+        if(inGrid){html+='</div>';inGrid=false;pendingHalf=false;}
+        html+=`<div class="tfield"><label>${f.label}${f.required?' <span style="color:var(--rust)">*</span>':''}</label><input type="text" id="tf_${f.id}" placeholder="${f.placeholder}"${f.required?' required':''}></div>`;
+      }
+    });
+    if(inGrid)html+='</div>';html+='</div>';
+    container.innerHTML=html;
+    const flags={"Pakistan":"🇵🇰","India":"🇮🇳","United States":"🇺🇸","United Kingdom":"🇬🇧","Canada":"🇨🇦","Australia":"🇦🇺","United Arab Emirates":"🇦🇪","Saudi Arabia":"🇸🇦","Bangladesh":"🇧🇩","Nigeria":"🇳🇬","Singapore":"🇸🇬","Malaysia":"🇲🇾","Germany":"🇩🇪","France":"🇫🇷","South Africa":"🇿🇦","Egypt":"🇪🇬"};
+    document.getElementById('templateBadge').textContent=`${flags[country]||'🌍'} ${country} · ${docType}`;
+    document.getElementById('templateTitle').textContent=`Step 2 — Fill in the ${docType} Details`;
+    document.getElementById('templateSection').style.display='block';
+    document.getElementById('outputSection').style.display='none';
+    document.getElementById('templateSection').scrollIntoView({behavior:'smooth',block:'start'});
+  },600);
+}
+function toggleIssuedBy(){
+  const type=document.getElementById('tf_issued_type')?.value;
+  const inp=document.getElementById('tf_issued_by');if(!inp)return;
+  const ph={govt_dept:'e.g. Directorate of College Education, Karachi Region',company:'e.g. ABC Technologies Pvt. Ltd.',individual:'e.g. Mr. John Smith, Advocate',court:'e.g. High Court of Sindh',bank:'e.g. Habib Bank Limited'};
+  inp.placeholder=ph[type]||'Enter issuing authority name';
+}
+function collectFields(){
+  const data={};
+  data.issuedType=document.getElementById('tf_issued_type')?.value||'';
+  data.issuedBy=document.getElementById('tf_issued_by')?.value?.trim()||'';
+  data.issuedAddress=document.getElementById('tf_issued_address')?.value?.trim()||'';
+  document.querySelectorAll('#dynamicFields input:not(#tf_issued_by):not(#tf_issued_address):not(#affidavitLogo),#dynamicFields textarea,#dynamicFields select:not(#tf_issued_type)').forEach(inp=>{
+    data[inp.id.replace('tf_','')]=inp.value.trim();
+  });
+  return data;
+}
+
+/* ─── BUILD TEXT ─── */
+function buildDocument(docType,country,fields){
+  const today=getToday();
+  const issuedBy=fields.issuedBy||'Issuing Authority';
+  const issuedAddr=fields.issuedAddress?`\n${fields.issuedAddress}`:'';
+
+  if(docType==='Leave Application'){
+    const name=fields.applicant_name||'[Name]';
+    const desig=fields.designation||'';const pno=fields.personnel_no||'';const cnic=fields.cnic||'';
+    const ltype=fields.leave_type||'Earned Leave';const days=fields.leave_days||'';
+    const from=fields.leave_from||'';const to=fields.leave_to||'';const reason=fields.reason||'';
+    return `${issuedBy}${issuedAddr}
+
+
+Subject:    APPLICATION FOR ${ltype.toUpperCase()}${days?' FOR '+days.toUpperCase():''}${reason?' FOR '+reason.toUpperCase():''}
+
+
+It is to inform you that I am ${name}${desig?', '+desig:''} at this institution${pno?', bearing Personnel No. '+pno:''}${cnic?' and CNIC '+cnic:''}.
+
+I hereby apply for ${ltype}${days?' for '+days:''}${from&&to?' from '+from+' to '+to:''} ${reason?'for '+reason:'as mentioned above'}.
+
+Thank you for your time and consideration.
+
+
+Truly Yours,
+${name}
+${desig}`;
+  }
+
+  if(docType==='Affidavit'){
+    const name=fields.deponent_name||fields.full_name||'[Name]';
+    const father=fields.father_name||'';const cnic=fields.cnic||fields.id_number||'';
+    const bps=fields.bps||'';const pno=fields.personnel_no||'';
+    const addr=fields.address||'';const purpose=fields.purpose||'';
+    const content=fields.content||'';const place=fields.date_place||country;
+    return `${issuedBy}${issuedAddr}
+
+
+AFFIDAVIT
+
+
+I, ${name}, ${father?`son/daughter/wife of ${father}, `:''}${bps?bps+' ':''}${pno?'(Personnel No. '+pno+'), ':''}resident of ${addr}${cnic?`, bearing CNIC/ID No. ${cnic}`:''},
+do hereby solemnly affirm and declare on oath as under:
+
+PURPOSE: ${purpose}
+
+DECLARATION:
+
+${content}
+
+I further declare that the contents of this affidavit are true and correct to the best of my knowledge and belief and nothing has been concealed therein.
+
+
+DEPONENT
+
+Name: ${name}
+${father?`S/o, D/o, W/o: ${father}`:''}
+${cnic?`CNIC/ID: ${cnic}`:''}
+Address: ${addr}
+
+
+VERIFICATION
+
+Verified on oath at ${place} on ${today}.`;
+  }
+
+  if(docType==='Government Employee Retirement Document'){
+    const f=fields;
+    return `${issuedBy}${issuedAddr}
+
+
+GOVERNMENT EMPLOYEE RETIREMENT DOCUMENT
+ORDER / NOTIFICATION
+
+
+Reference No: GOV/RET/${Date.now().toString().slice(-6)}
+
+SUBJECT: RETIREMENT ORDER — ${(f.employee_name||'').toUpperCase()}
+
+
+This is to certify and notify that ${f.employee_name||'[Name]'}, bearing Employee/Service No. ${f.employee_id||'N/A'},
+holding the post of ${f.designation||'N/A'} (${f.department||'N/A'}), has completed the prescribed period of government service.
+
+PERSONAL PARTICULARS:
+
+Employee Name    : ${f.employee_name||''}
+Employee ID/BPS  : ${f.employee_id||''}
+Designation      : ${f.designation||''}
+Department       : ${f.department||''}
+Date of Joining  : ${f.join_date||''}
+Date of Retirement: ${f.retirement_date||''}
+Total Service    : ${f.service_years||''}
+Type of Retirement: ${f.retirement_type||'Superannuation'}
+
+RETIREMENT BENEFITS:
+
+Monthly Pension         : ${f.pension_amount||'As per entitlement'}
+Gratuity Amount         : ${f.gratuity||'As per entitlement'}
+GP Fund / Prov. Fund    : ${f.provident_fund||'As per records'}
+Leave Encashment        : ${f.leave_encashment||'As per entitlement'}
+
+REMARKS:
+${f.remarks||'The officer/official served with dedication and commitment throughout the service period.'}
+
+This notification is issued in accordance with the Civil Servants Act and applicable Government Service Rules.
+
+
+CERTIFYING AUTHORITY: ${issuedBy}`;
+  }
+
+  if(docType==='Experience Letter'){
+    const company=fields.company||issuedBy;const empName=fields.employee_name||'';
+    const desig=fields.designation||'';const dept=fields.department||'';
+    return `${issuedBy}${issuedAddr}
+
+TO WHOM IT MAY CONCERN
+
+
+EXPERIENCE CERTIFICATE
+
+
+This is to certify that ${empName} was employed with ${company} as ${desig}${dept?` in the ${dept}`:''}.
+
+Employee Name    : ${empName}
+Designation      : ${desig}
+Department       : ${dept}
+Date of Joining  : ${fields.join_date||''}
+Last Working Day : ${fields.leave_date||''}
+
+During the tenure, ${empName} demonstrated ${fields.conduct||'Satisfactory'} conduct and performance. We wish the employee success in all future endeavours.
+
+${fields.signatory||'HR Manager'}
+${company}`;
+  }
+
+  const party1=fields.party1||fields.party1_name||'';
+  const party2=fields.party2||fields.party2_name||'';
+  return `${issuedBy}${issuedAddr}
+
+
+${docType.toUpperCase()}
+
+
+Reference: DOC-${Date.now().toString().slice(-8)}
+
+PARTIES INVOLVED:
+
+Party 1: ${party1}
+${fields.address?`Address: ${fields.address}`:''}
+
+${party2?`Party 2: ${party2}`:''}
+
+SUBJECT MATTER:
+
+${fields.details||''}
+
+TERMS:
+
+1. This document is prepared in accordance with applicable laws of ${country}.
+2. Both parties agree to the terms stated herein.
+3. Executed at ${fields.date_place||today}.`;
+}
+
+/* ─── GENERATE ─── */
+function generateDocument(){
+  const docType=document.getElementById('docType').value;
+  const country=document.getElementById('country').value;
+  const btn=document.getElementById('genBtnText');
+  const errorBox=document.getElementById('errorBox');errorBox.style.display='none';
+  const issuedBy=document.getElementById('tf_issued_by')?.value?.trim()||'';
+  if(!issuedBy){document.getElementById('tf_issued_by').style.borderColor='var(--rust)';errorBox.style.display='block';errorBox.textContent='⚠ Please fill in the "Issued By" field.';return;}
+  let hasError=false;
+  document.querySelectorAll('#dynamicFields input:not(#tf_issued_by):not(#tf_issued_address):not(#affidavitLogo),#dynamicFields textarea,#dynamicFields select:not(#tf_issued_type)').forEach(inp=>{
+    if(inp.required&&!inp.value.trim()){inp.style.borderColor='var(--rust)';hasError=true;}else inp.style.borderColor='';
+  });
+  if(hasError){errorBox.style.display='block';errorBox.textContent='⚠ Please fill all required (*) fields.';return;}
+  const fields=collectFields();
+  const docText=buildDocument(docType,country,fields);
+  currentPreviewMeta={issuedBy:fields.issuedBy||'',issuedAddr:fields.issuedAddress||'',logo:uploadedLogoBase64||'',docType,country};
+  btn.textContent='⟳ Generating...';document.querySelector('.generate-btn').disabled=true;
+  document.getElementById('outputSection').style.display='block';
+  document.getElementById('docActionRow').style.display='none';
+  document.getElementById('outputLabel').textContent='Generating...';
+  document.getElementById('docPreview').innerHTML=`<div class="loading-overlay"><div class="loading-spinner"></div><div class="loading-text">Drafting ${docType}...</div></div>`;
+  document.getElementById('outputSection').scrollIntoView({behavior:'smooth',block:'start'});
+  let i=0;const speed=6;fullDocumentText=docText;
+  document.getElementById('docPreview').innerHTML='';
+  function typeWrite(){
+    if(i<docText.length){
+      i=Math.min(i+speed,docText.length);
+      document.getElementById('docPreview').innerHTML=docText.substring(0,i).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')+'<span class="cursor"></span>';
+      requestAnimationFrame(typeWrite);
+    }else{
+      document.getElementById('docPreview').innerHTML=docText.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+      document.getElementById('outputLabel').textContent='Document Ready ✓';
+      document.getElementById('docActionRow').style.display='flex';
+      btn.textContent='✦ Generate Document';document.querySelector('.generate-btn').disabled=false;
+      saveToDownloads(docType,country,docText);
+    }
+  }
+  setTimeout(typeWrite,500);
+}
+function copyDocument(){
+  if(!fullDocumentText)return;
+  navigator.clipboard.writeText(fullDocumentText).then(()=>{
+    const btn=document.querySelector('.action-btn');const orig=btn.textContent;
+    btn.textContent='✓ Copied!';setTimeout(()=>{btn.textContent=orig;},2000);
+  }).catch(()=>{const ta=document.createElement('textarea');ta.value=fullDocumentText;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);});
+}
+function editAgain(){
+  document.getElementById('outputSection').style.display='none';
+  document.getElementById('templateSection').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ─── PAGE SPLIT (height-based, exact A4 body = 1003px) ─── */
+// A4 sheet: 1123px total, padding 56+64=120px top+bot, gold bar 6px each = body ~987px
+// We measure actual content height by rendering invisibly then split
+const A4_BODY_HEIGHT=900; // conservative usable body px (excl. header ~80px, footer ~90px)
+
+function splitIntoPages(text){
+  // Use a hidden A4 sheet to measure line heights accurately
+  const lines=text.split('\n');
+  const pages=[];
+  let curLines=[];
+  let curHeight=0;
+  // Approximate heights: heading ~26px, blank ~6px, normal ~22px (11.5pt * 1.75)
+  lines.forEach(ln=>{
+    const t=ln.trim();
+    const isBlank=!t;
+    const isHeading=!isBlank&&/^[A-Z][A-Z\s\/\(\)&\-\.0-9]+$/.test(t)&&!/[a-z]/.test(t)&&t.length>=3;
+    const h=isBlank?8:(isHeading?28:22);
+    if(curHeight+h>A4_BODY_HEIGHT&&curLines.length){
+      pages.push({lines:curLines});
+      curLines=[];curHeight=0;
+    }
+    curLines.push({raw:ln,isHeading,blank:isBlank});
+    curHeight+=h;
+  });
+  if(curLines.length)pages.push({lines:curLines});
+  return pages.length?pages:[{lines:[]}];
+}
+
+/* ─── RENDER A4 SHEET ─── */
+function renderA4Sheet(pageData,meta,pageNum,totalPages){
+  const {issuedBy,issuedAddr,logo,docType,country}=meta;
+  const sig=getSigConfig(docType,country);
+  const pageLines=pageData.lines||[];
+
+  // Header — logo left, text center
+  let hdrHtml=`<div class="sh-header" style="display:flex;align-items:center;gap:14px;text-align:left;">`;
+  if(logo)hdrHtml+=`<img src="${logo}" class="sh-logo" alt="Logo" style="flex-shrink:0;">`;
+  hdrHtml+=`<div style="flex:1;">`;
+  hdrHtml+=`<div class="sh-issuer-name">${escH(issuedBy)}</div>`;
+  if(issuedAddr)hdrHtml+=`<div class="sh-issuer-addr">${escH(issuedAddr)}</div>`;
+  hdrHtml+=`</div></div>`;
+
+  // Body — skip lines that duplicate issued-by/addr, skip leading blanks
+  let bodyHtml='<div class="sh-body">';
+  let contentStarted=false;
+  const issuedByLower=issuedBy.trim().toLowerCase();
+  const issuedAddrLower=issuedAddr.trim().toLowerCase();
+  pageLines.forEach(({raw:ln,isHeading,blank})=>{
+    const trimmed=ln.trim();
+    const trimmedLower=trimmed.toLowerCase();
+    // Skip any line that matches issuedBy or issuedAddr (case-insensitive)
+    if(issuedByLower&&trimmedLower===issuedByLower)return;
+    if(issuedAddrLower&&trimmedLower===issuedAddrLower)return;
+    // Skip leading blank lines
+    if(!contentStarted&&blank)return;
+    contentStarted=true;
+    if(blank){bodyHtml+=`<span class="sh-blank"></span>`;return;}
+    if(isHeading)bodyHtml+=`<span class="sh-heading" style="margin-top:2px;margin-bottom:2px;">${escH(trimmed)}</span>`;
+    else bodyHtml+=`<span class="sh-line">${escH(ln)||'&nbsp;'}</span>`;
+  });
+  bodyHtml+='</div>';
+
+  // Signature footer — only on last page
+  function sigColHtml(cfg){
+    return `<div class="sh-sig-col"><div class="sh-sig-line"></div><div class="sh-sig-name">${escH(cfg.label)}</div><div class="sh-sig-sub">${escH(cfg.sub)}</div></div>`;
+  }
+  const isLast=pageNum===totalPages;
+  const footerHtml=isLast?`<div class="sh-footer"><div class="sh-sig-row">${sigColHtml(sig.left)}${sigColHtml(sig.right)}</div></div>`:'';
+  const pgNum=totalPages>1?`<div class="sh-pgnum">${pageNum} / ${totalPages}</div>`:'';
+
+  const sheet=document.getElementById('a4Sheet');
+  sheet.innerHTML=hdrHtml+bodyHtml+footerHtml+pgNum;
+}
+
+/* ─── PREVIEW OPEN/CLOSE ─── */
+function openPreviewPage(textOverride,metaOverride,returnTo){
+  const text=textOverride||fullDocumentText;if(!text)return;
+  const meta=metaOverride||currentPreviewMeta;
+  previewReturnTo=returnTo||'main';
+  previewPages=splitIntoPages(text);currentPageIdx=0;
+  const pg=document.getElementById('previewPage');
+  pg.style.display='flex';pg.style.flexDirection='column';
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('downloadsPage').style.display='none';
+  window.scrollTo(0,0);
+  // Wait for DOM paint then auto-fit
+  setTimeout(()=>{zoomReset();renderCurrentPage(meta);},80);
+}
+function renderCurrentPage(meta){
+  meta=meta||currentPreviewMeta;
+  const total=previewPages.length;
+  renderA4Sheet(previewPages[currentPageIdx]||{lines:[]},meta,currentPageIdx+1,total);
+  document.getElementById('pageInfo').textContent=`${currentPageIdx+1} / ${total}`;
+  document.getElementById('prevPageBtn').disabled=(currentPageIdx===0);
+  document.getElementById('nextPageBtn').disabled=(currentPageIdx===total-1);
+  // Show nav only when multiple pages exist
+  const nav=document.getElementById('a4Nav');
+  nav.style.display=total>1?'flex':'none';
+  document.getElementById('a4Canvas').scrollTop=0;
+  setTimeout(()=>applyZoom(),50);
+}
+function changePage(dir){
+  const n=currentPageIdx+dir;if(n<0||n>=previewPages.length)return;
+  currentPageIdx=n;renderCurrentPage();
+}
+function closePreviewPage(){
+  document.getElementById('previewPage').style.display='none';
+  if(previewReturnTo==='downloads')document.getElementById('downloadsPage').style.display='block';
+  else document.getElementById('mainApp').style.display='block';
+}
+
+/* ─── DOWNLOADS ─── */
+function getDownloads(){try{return JSON.parse(localStorage.getItem('vextro_downloads')||'[]');}catch{return[];}}
+function saveDownloadsList(arr){localStorage.setItem('vextro_downloads',JSON.stringify(arr));}
+function saveToDownloads(docType,country,text){
+  const arr=getDownloads();
+  const flags={"Pakistan":"🇵🇰","India":"🇮🇳","United States":"🇺🇸","United Kingdom":"🇬🇧","Canada":"🇨🇦","Australia":"🇦🇺","United Arab Emirates":"🇦🇪","Saudi Arabia":"🇸🇦","Bangladesh":"🇧🇩","Nigeria":"🇳🇬","Singapore":"🇸🇬","Malaysia":"🇲🇾","Germany":"🇩🇪","France":"🇫🇷","South Africa":"🇿🇦","Egypt":"🇪🇬"};
+  const today=getToday();
+  const issuedBy=document.getElementById('tf_issued_by')?.value?.trim()||'';
+  const issuedAddr=document.getElementById('tf_issued_address')?.value?.trim()||'';
+  const logo=uploadedLogoBase64||'';
+  const entry={id:Date.now(),docType,country,flag:flags[country]||'🌍',text,date:today,issuedBy,issuedAddr,logo};
+  const isDup=arr.some(a=>a.docType===docType&&a.country===country&&a.date===today&&a.issuedBy===issuedBy);
+  if(!isDup){arr.unshift(entry);if(arr.length>50)arr.pop();saveDownloadsList(arr);}
+}
+function openDownloads(){
+  document.getElementById('mainApp').style.display='none';
+  document.getElementById('downloadsPage').style.display='block';
+  renderDownloads();
+}
+function closeDownloads(){
+  document.getElementById('downloadsPage').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+}
+function renderDownloads(){
+  const arr=getDownloads();
+  const container=document.getElementById('dlList');
+  const clearBtn=document.getElementById('dlClearBtn');
+  if(!arr.length){
+    container.innerHTML=`<div class="dl-empty"><div class="dl-empty-icon">📂</div><div class="dl-empty-text">No documents yet<br><br>Generate a document and it will appear here</div></div>`;
+    clearBtn.style.display='none';return;
+  }
+  clearBtn.style.display='block';
+  container.innerHTML=`<div class="dl-list">${arr.map(item=>`
+    <div class="dl-item">
+      <div class="dl-item-icon">📄</div>
+      <div class="dl-item-info">
+        <div class="dl-item-name">${item.flag} ${item.docType}</div>
+        <div class="dl-item-meta">${item.country} · ${item.date}${item.issuedBy?' · '+item.issuedBy:''}</div>
+      </div>
+      <div class="dl-item-actions">
+        <button class="dl-action preview-btn" onclick="previewFromDownloads(${item.id})">👁 Preview</button>
+        <button class="dl-action delete" onclick="deleteDownload(${item.id})">✕</button>
+      </div>
+    </div>`).join('')}</div>`;
+}
+function previewFromDownloads(id){
+  const item=getDownloads().find(a=>a.id===id);if(!item)return;
+  fullDocumentText=item.text;
+  currentPreviewMeta={issuedBy:item.issuedBy||'',issuedAddr:item.issuedAddr||'',logo:item.logo||'',docType:item.docType,country:item.country};
+  openPreviewPage(item.text,currentPreviewMeta,'downloads');
+}
+function deleteDownload(id){saveDownloadsList(getDownloads().filter(a=>a.id!==id));renderDownloads();}
+function clearAllDownloads(){if(!confirm('Delete all saved documents?'))return;saveDownloadsList([]);renderDownloads();}
+
+/* LOGO UPLOAD */
+document.addEventListener('change',function(e){
+  if(e.target&&e.target.id==='affidavitLogo'){
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(ev){
+      uploadedLogoBase64=ev.target.result;currentPreviewMeta.logo=uploadedLogoBase64;
+      const wrap=document.getElementById('logoPreviewWrap');
+      if(wrap)wrap.innerHTML=`<img src="${uploadedLogoBase64}" style="max-width:120px;max-height:80px;border:1px solid #ccc;padding:4px;background:#fff;margin-top:6px;">`;
+    };
+    reader.readAsDataURL(file);
+  }
+});
+</script>
+</body>
+</html>
